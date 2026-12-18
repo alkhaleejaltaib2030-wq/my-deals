@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>معاملاتي</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--mut:#6b7280;--bd:#e4e2da;--ac:#0f766e;--acx:#fff;--warn:#b45309;--warnbg:#fef3c7;--dng:#b91c1c}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14161a;--card:#1d2026;--tx:#eceff3;--mut:#9aa3af;--bd:#2c313a;--ac:#2dd4bf;--acx:#06201d;--warn:#fbbf24;--warnbg:#3a2f0b;--dng:#f87171}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14161a;--card:#1d2026;--tx:#eceff3;--mut:#9aa3af;--bd:#2c313a;--ac:#2dd4bf;--acx:#06201d;--warn:#fbbf24;--warnbg:#3a2f0b;--dng:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:16px 16px 56px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}
+h1{font-size:22px;margin:4px 0}h2{font-size:20px;margin:8px 0}h3{font-size:16px;margin:22px 0 8px}
+input,select,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:11px 12px}
+textarea{resize:vertical}
+label{display:block;font-size:14px;color:var(--mut);margin:14px 0 6px}
+.row{display:flex;gap:8px;margin:0 0 12px}.col{display:flex;flex-direction:column;gap:8px;margin:0 0 12px}.col .row{margin:0}
+.btn{font:inherit;font-weight:600;background:var(--ac);color:var(--acx);border:0;border-radius:10px;padding:11px 16px;cursor:pointer;display:block;width:100%;margin-top:12px;text-align:center}
+.row .btn{width:auto;margin:0;flex:none}
+.ghost{background:transparent;color:var(--ac);border:1px solid var(--ac)}
+.danger{background:transparent;color:var(--dng);border:1px solid var(--dng)}
+nav{display:flex;gap:8px;margin:0 0 14px}
+nav button{flex:1;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}
+nav .on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.it{display:flex;flex-direction:column;gap:2px;width:100%;text-align:right;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px;margin:0 0 8px;cursor:pointer}
+.m,.mut{color:var(--mut);font-size:14px}
+.bd{align-self:flex-start;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--bd);margin-top:4px}
+.bd.w{background:var(--warnbg);color:var(--warn)}.bd.ok{background:var(--ac);color:var(--acx)}
+.ban{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;margin:0 0 14px}
+.ln{display:block;background:none;border:0;font:inherit;color:inherit;text-align:right;padding:4px 0;text-decoration:underline;cursor:pointer}
+.back{background:none;border:0;font:inherit;color:var(--ac);padding:4px 0;cursor:pointer}
+.fl{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;margin:0 0 8px}
+.fl img{width:52px;height:52px;object-fit:cover;border-radius:8px;display:block}
+.fn{flex:1;word-break:break-all;color:var(--ac)}
+.x{font:inherit;background:none;border:0;color:var(--dng);cursor:pointer}
+.x2{font:inherit;font-size:14px;background:none;border:0;color:var(--mut);cursor:pointer}
+.up{cursor:pointer}
+.err{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+const SB_URL='https://edgemowuzvrszysczqpe.supabase.co',SB_KEY='sb_publishable_xtrG3-few6UwyLfpU7zrDQ_Era5AtjW',BK='deal-files';
+const $=s=>document.querySelector(s),app=$('#app');
+if(!window.supabase){app.innerHTML='<h1>معاملاتي</h1><div class="err">تعذر تحميل المكتبة. تحقق من الإنترنت ثم أعد فتح الصفحة.</div>';return}
+const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const S={user:null,em:'',co:[],dl:[],fl:{},urls:{},view:'companies',cid:null,did:null,prev:null,loaded:false,err:'',cf:'',busy:false,draft:null,toast:''};
+const ok=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t0=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const dto=s=>{if(!s)return null;const a=s.split('-').map(Number);return Math.round((new Date(a[0],a[1]-1,a[2])-t0())/864e5)};
+const fmt=s=>{if(!s)return '';const a=s.split('-');return a[2]+'/'+a[1]+'/'+a[0]};
+const wt=n=>n===null?'':n<0?'تأخرت '+(-n)+' يوم':n===0?'تصل اليوم':n===1?'تصل غداً':n===2?'تصل بعد يومين':'بعد '+n+' يوم';
+const co=id=>S.co.find(c=>c.id===id),dl=id=>S.dl.find(d=>d.id===id);
+const cname=d=>{const c=co(d.company_id);return c?c.name:''};
+const isImg=f=>/\.(jpe?g|png|gif|webp|bmp)$/i.test(f.file_name||'');
+const say=m=>{S.toast=m;render();setTimeout(()=>{S.toast='';render()},2200)};
+
+function card(d){
+ const n=d.status==='active'?dto(d.expected_arrival):null;
+ const b=d.status==='active'?(n!==null?'<span class="bd '+(n<=2?'w':'')+'">'+wt(n)+'</span>':'<span class="bd">جارية</span>'):'<span class="bd ok">وصلت</span>';
+ return '<button class="it" data-a="deal" data-id="'+esc(d.id)+'"><b>'+esc(d.title)+'</b><span class="m">'+esc(cname(d))+(d.expected_arrival?' · '+fmt(d.expected_arrival):'')+'</span>'+b+'</button>';
+}
+function banner(){
+ const s=S.dl.filter(d=>d.status==='active'&&d.expected_arrival&&dto(d.expected_arrival)<=2).sort((a,b)=>a.expected_arrival<b.expected_arrival?-1:1);
+ if(!s.length)return '';
+ return '<div class="ban"><b>تنبيه: شحنات قريبة الوصول</b>'+s.map(d=>'<button class="ln" data-a="deal" data-id="'+esc(d.id)+'">'+esc(d.title)+' - '+esc(cname(d))+' ('+wt(dto(d.expected_arrival))+')</button>').join('')+'</div>';
+}
+function tabs(){
+ const n=S.dl.filter(d=>d.status==='active').length;
+ return '<nav><button data-a="tab" data-v="companies" class="'+(S.view==='companies'||S.view==='company'?'on':'')+'">الشركات</button><button data-a="tab" data-v="active" class="'+(S.view==='active'?'on':'')+'">الجارية ('+n+')</button></nav>';
+}
+function vLogin(){
+ return (S.err?'<div class="err">'+esc(S.err)+'</div>':'')+'<form data-f="login"><label>الإيميل</label><input id="em" type="email" dir="ltr" autocomplete="username" value="'+esc(S.em)+'"><label>كلمة السر</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"><button class="btn">دخول</button></form>';
+}
+function vCompanies(){
+ const l=S.co.slice().sort((a,b)=>a.name.localeCompare(b.name,'ar'));
+ return '<form class="row" data-f="addco"><input id="nco" placeholder="اسم شركة جديدة" autocomplete="off"><button class="btn">إضافة</button></form>'+
+ (l.length?l.map(c=>{
+  const ds=S.dl.filter(d=>d.company_id===c.id),a=ds.filter(d=>d.status==='active').length;
+  return '<button class="it" data-a="company" data-id="'+esc(c.id)+'"><b>'+esc(c.name)+'</b><span class="m">'+ds.length+' معاملة'+(a?' · '+a+' جارية':'')+'</span></button>';
+ }).join(''):'<p class="mut">لا توجد شركات بعد. أضف أول شركة من الأعلى.</p>');
+}
+function vCompany(){
+ const c=co(S.cid);if(!c)return '';
+ const ds=S.dl.filter(d=>d.company_id===c.id).sort((a,b)=>a.status===b.status?(a.created_at<b.created_at?1:-1):(a.status==='active'?-1:1));
+ return '<button class="back" data-a="tab" data-v="companies">→ كل الشركات</button><h2>'+esc(c.name)+'</h2>'+
+ '<form class="row" data-f="adddeal"><input id="ndt" placeholder="عنوان معاملة جديدة" autocomplete="off"><button class="btn">إضافة</button></form>'+
+ (ds.length?ds.map(card).join(''):'<p class="mut">لا توجد معاملات لهذه الشركة.</p><button class="btn danger" data-a="delco">'+(S.cf==='co'?'تأكيد حذف الشركة؟':'حذف الشركة')+'</button>');
+}
+function vActive(){
+ const l=S.dl.filter(d=>d.status==='active').sort((a,b)=>(a.expected_arrival||'9')<(b.expected_arrival||'9')?-1:1);
+ const o=S.co.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('');
+ return (S.co.length?'<form class="col" data-f="addany"><select id="nsc">'+o+'</select><div class="row"><input id="ndt" placeholder="عنوان معاملة جديدة" autocomplete="off"><button class="btn">إضافة</button></div></form>':'<p class="mut">أضف شركة أولاً من تبويب الشركات.</p>')+
+ (l.length?l.map(card).join(''):'<p class="mut">لا توجد معاملات جارية.</p>');
+}
+function vDeal(){
+ const d=dl(S.did);if(!d)return '<p class="mut">جاري التحميل...</p>';
+ const dr=S.draft&&S.draft.id===d.id?S.draft:{title:d.title,notes:d.notes,expected:d.expected_arrival};
+ const fl=(S.fl[d.id]||[]).map(f=>{
+  const u=S.urls[f.file_path],nm=esc(f.file_name);
+  return '<div class="fl">'+(u&&isImg(f)?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><img src="'+esc(u)+'" alt=""></a>':'')+
+  (u?'<a class="fn" href="'+esc(u)+'" target="_blank" rel="noopener">'+nm+'</a>':'<span class="fn">'+nm+'</span>')+
+  '<button class="x" data-a="delfile" data-id="'+esc(f.id)+'">'+(S.cf==='f'+f.id?'تأكيد؟':'حذف')+'</button></div>';
+ }).join('');
+ return '<button class="back" data-a="back">→ رجوع</button><p class="m">'+esc(cname(d))+'</p>'+
+ '<label>العنوان</label><input id="f-title" value="'+esc(dr.title)+'">'+
+ '<label>ملاحظات</label><textarea id="f-notes" rows="6">'+esc(dr.notes)+'</textarea>'+
+ '<label>موعد الوصول المتوقع</label><input id="f-date" type="date" value="'+esc(dr.expected)+'">'+
+ '<button class="btn" data-a="save">حفظ التغييرات</button>'+
+ '<button class="btn ghost" data-a="status">'+(d.status==='active'?'وصلت الشحنة':'إعادتها إلى الجارية')+'</button>'+
+ '<h3>الصور وملفات PDF</h3>'+(fl||'<p class="mut">لا توجد ملفات.</p>')+
+ '<label class="btn ghost up">'+(S.busy?'جاري الرفع...':'+ إضافة صور أو PDF')+'<input id="up" type="file" multiple accept="image/*,application/pdf" hidden></label>'+
+ '<button class="btn danger" data-a="deldeal">'+(S.cf==='d'?'تأكيد حذف المعاملة؟':'حذف المعاملة')+'</button>';
+}
+function render(){
+ if(S.view==='deal'&&$('#f-title'))S.draft={id:S.did,title:$('#f-title').value,notes:$('#f-notes').value,expected:$('#f-date').value};
+ let h='<div class="top"><h1>معاملاتي</h1>'+(S.user?'<button class="x2" data-a="logout">خروج</button>':'')+'</div>';
+ if(!S.loaded){app.innerHTML=h+'<p class="mut">جاري التحميل...</p>';return}
+ if(!S.user){app.innerHTML=h+vLogin();return}
+ if(S.err){app.innerHTML=h+'<div class="err">'+esc(S.err)+'</div><button class="btn" data-a="reload">إعادة المحاولة</button>';return}
+ if(S.view!=='deal')h+=banner()+tabs();
+ h+=({companies:vCompanies,company:vCompany,active:vActive,deal:vDeal})[S.view]();
+ if(S.toast)h+='<div class="toast">'+esc(S.toast)+'</div>';
+ app.innerHTML=h;
+}
+async function load(){
+ S.loaded=false;S.err='';render();
+ try{
+  const r=await Promise.all([ok(sb.from('companies').select('*')),ok(sb.from('deals').select('*')),ok(sb.from('deal_files').select('*'))]);
+  S.co=r[0];S.dl=r[1];S.fl={};
+  r[2].forEach(f=>{(S.fl[f.deal_id]=S.fl[f.deal_id]||[]).push(f)});
+ }catch(x){S.err='تعذر تحميل البيانات. تحقق من الإنترنت ثم أعد المحاولة.'}
+ S.loaded=true;render();
+}
+async function sign(id){
+ const need=(S.fl[id]||[]).filter(f=>!S.urls[f.file_path]);
+ if(!need.length)return;
+ try{
+  const r=await sb.storage.from(BK).createSignedUrls(need.map(f=>f.file_path),3600);
+  (r.data||[]).forEach(x=>{if(x.signedUrl)S.urls[x.path]=x.signedUrl});
+ }catch(x){}
+ if(S.did===id)render();
+}
+const A={
+ tab(b){S.view=b.dataset.v;S.cid=null;S.did=null;S.cf='';S.draft=null},
+ company(b){S.view='company';S.cid=b.dataset.id;S.cf=''},
+ deal(b){S.prev={view:S.view,cid:S.cid};S.view='deal';S.did=b.dataset.id;S.draft=null;S.cf='';sign(S.did)},
+ back(){const p=S.prev||{view:'active'};S.view=p.view;S.cid=p.cid||null;S.did=null;S.draft=null;S.cf=''},
+ reload(){load()},
+ async logout(){await sb.auth.signOut();S.user=null;S.co=[];S.dl=[];S.fl={};S.urls={};S.view='companies';S.did=null;S.cid=null;S.err=''},
+ async save(){
+  const t=$('#f-title').value.trim();if(!t){say('اكتب عنواناً للمعاملة');return}
+  const v={title:t,notes:$('#f-notes').value,expected_arrival:$('#f-date').value||null};
+  await ok(sb.from('deals').update(v).eq('id',S.did));
+  Object.assign(dl(S.did),v);S.draft=null;say('تم الحفظ');
+ },
+ async status(){
+  const d=dl(S.did),s=d.status==='active'?'arrived':'active';
+  await ok(sb.from('deals').update({status:s}).eq('id',d.id));d.status=s;
+ },
+ async delfile(b){
+  const id=b.dataset.id;if(S.cf!=='f'+id){S.cf='f'+id;return}
+  S.cf='';const fs=S.fl[S.did]||[],f=fs.find(x=>x.id===id);if(!f)return;
+  await sb.storage.from(BK).remove([f.file_path]);
+  await ok(sb.from('deal_files').delete().eq('id',id));
+  S.fl[S.did]=fs.filter(x=>x.id!==id);
+ },
+ async deldeal(){
+  if(S.cf!=='d'){S.cf='d';return}
+  const id=S.did,fs=S.fl[id]||[];
+  if(fs.length)await sb.storage.from(BK).remove(fs.map(f=>f.file_path));
+  await ok(sb.from('deals').delete().eq('id',id));
+  S.dl=S.dl.filter(d=>d.id!==id);delete S.fl[id];S.cf='';A.back();
+ },
+ async delco(){
+  if(S.cf!=='co'){S.cf='co';return}
+  await ok(sb.from('companies').delete().eq('id',S.cid));
+  S.co=S.co.filter(c=>c.id!==S.cid);S.cf='';S.view='companies';S.cid=null;
+ }
+};
+const oops=()=>{S.toast='حدث خطأ، حاول مرة أخرى';setTimeout(()=>{S.toast='';render()},2500)};
+app.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-a]');if(!b||!A[b.dataset.a])return;
+ try{await A[b.dataset.a](b)}catch(x){oops()}
+ render();
+});
+app.addEventListener('submit',async e=>{
+ e.preventDefault();const f=e.target.dataset.f;
+ try{
+  if(f==='login'){
+   S.em=$('#em').value.trim();
+   const r=await sb.auth.signInWithPassword({email:S.em,password:$('#pw').value});
+   if(r.error){S.err='الإيميل أو كلمة السر غير صحيحة';render();return}
+   S.user=r.data.user;S.err='';await load();return;
+  }
+  if(f==='addco'){
+   const n=$('#nco').value.trim();if(!n)return;
+   S.co.push(await ok(sb.from('companies').insert({name:n}).select().single()));
+  }else{
+   const t=$('#ndt').value.trim();if(!t)return;
+   const cid=f==='adddeal'?S.cid:$('#nsc').value;if(!cid)return;
+   const d=await ok(sb.from('deals').insert({company_id:cid,title:t}).select().single());
+   S.dl.push(d);S.prev={view:S.view,cid:S.cid};S.view='deal';S.did=d.id;S.draft=null;
+  }
+ }catch(x){oops()}
+ render();
+});
+app.addEventListener('change',async e=>{
+ if(e.target.id!=='up')return;
+ const fs=Array.from(e.target.files),did=S.did;if(!fs.length)return;
+ S.busy=true;render();let bad=0;
+ for(const f of fs){
+  try{
+   const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5))||'bin';
+   const path=S.user.id+'/'+did+'/'+crypto.randomUUID()+'.'+ext;
+   await ok(sb.storage.from(BK).upload(path,f,{contentType:f.type||undefined}));
+   try{
+    const row=await ok(sb.from('deal_files').insert({deal_id:did,file_name:f.name,file_path:path}).select().single());
+    (S.fl[did]=S.fl[did]||[]).push(row);
+   }catch(x){await sb.storage.from(BK).remove([path]);throw x}
+  }catch(x){bad++}
+ }
+ S.busy=false;await sign(did);
+ say(bad?'تعذر رفع '+bad+' ملف':'تم الرفع');
+});
+(async()=>{
+ render();
+ try{
+  const r=await sb.auth.getSession();
+  S.user=r.data&&r.data.session?r.data.session.user:null;
+ }catch(x){S.user=null}
+ if(S.user)await load();else{S.loaded=true;render()}
+})();
+})();
+</script>
+</body>
+</html>
